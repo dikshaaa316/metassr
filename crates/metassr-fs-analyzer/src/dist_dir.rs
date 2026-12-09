@@ -200,11 +200,17 @@ impl DirectoryAnalyzer for DistDir {
             .filter_map(|e| {
                 let exts = ["js", "css"];
                 match e.ok() {
-                    Some(e)
-                        if e.path().is_file()
-                            && exts.contains(&e.path().extension().unwrap().to_str().unwrap()) =>
-                    {
-                        Some(e) // Include files that are either JS or CSS
+                    Some(e) => {
+                        let ext = e
+                            .path()
+                            .extension()
+                            .and_then(|ext| ext.to_str())
+                            .unwrap_or("");
+                        if e.path().is_file() && exts.contains(&ext) {
+                            Some(e)
+                        } else {
+                            None
+                        }
                     }
                     _ => None,
                 }
