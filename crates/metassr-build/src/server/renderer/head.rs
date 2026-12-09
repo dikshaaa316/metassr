@@ -45,7 +45,8 @@ impl HeadRenderer {
                 .join("server")
                 .join("head.js");
 
-            let _ = load::from_single_file(load::Tag::NodeJS, &bundle_path, None);
+            load::from_single_file(load::Tag::NodeJS, &bundle_path, None)
+                .map_err(|e| anyhow!("Failed to load head bundle: {e:?}"))?;
             guard.make_true()
         }
         drop(guard);
