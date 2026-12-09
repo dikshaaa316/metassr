@@ -23,7 +23,7 @@ impl Runner {
 }
 impl AsyncExec for Runner {
     async fn exec(&self) -> Result<()> {
-        let _metacall = initialize().unwrap();
+        let _metacall = initialize()?;
         let running_type = match self.is_served {
             true => RunningType::StaticSiteGeneration,
             false => RunningType::ServerSideRendering,
