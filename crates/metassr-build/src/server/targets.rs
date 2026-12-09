@@ -35,7 +35,7 @@ impl Targets {
             .map(|path| {
                 let route = self.route_from_source(path, &cache_pages);
                 let entry = format!("server/pages/{route}");
-                (entry, to_js_path(&dunce::canonicalize(path).unwrap()))
+                (entry, to_js_path(&dunce::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())))
             })
             .collect()
     }
@@ -52,16 +52,17 @@ impl Targets {
                     .join("server")
                     .join("pages")
                     .join(format!("{route}.js"));
-                (bundle.to_str().unwrap().to_string(), id)
+                (bundle.to_string_lossy().to_string(), id)
             })
             .collect()
     }
 
     fn route_from_source(&self, source: &Path, cache_pages: &Path) -> String {
-        let rel = source.strip_prefix(cache_pages).unwrap();
-        match rel.parent().unwrap() {
-            p if p == Path::new("") => "root".to_string(),
-            p => p.to_str().unwrap().to_string(),
+        let rel = source.strip_prefix(cache_pages).unwrap_or(Path::new(""));
+        match rel.parent() {
+            Some(p) if p == Path::new("") => "root".to_string(),
+            Some(p) => p.to_string_lossy().to_string(),
+            None => "root".to_string(),
         }
     }
 
