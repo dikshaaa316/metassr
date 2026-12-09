@@ -40,7 +40,7 @@ impl Builder {
 
 impl Exec for Builder {
     fn exec(&self) -> anyhow::Result<()> {
-        let _metacall = initialize().unwrap();
+        let _metacall = initialize()?;
         let instant = Instant::now();
 
         let cwd = current_dir()?;
